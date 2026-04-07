@@ -1,0 +1,47 @@
+.content{
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    background-color: white;
+    height: 100% ;
+    border-radius: 0.25rem;
+    flex-direction: column;
+    justify-content: space-between;
+
+}
+.form-wrapper{
+    height: 100%;
+    overflow: auto;
+}
+.hidden{
+    display: none;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+}
+
+label{
+    margin-bottom: 10px;
+}
+
+/* width */
+.form-wrapper::-webkit-scrollbar {
+    width: 2px;
+}
+
+/* Track */
+.form-wrapper::-webkit-scrollbar-track {
+    background: #ffffff;
+}
+
+/* Handle */
+.form-wrapper::-webkit-scrollbar-thumb {
+    background: #052868;
+}
+
+/* Handle on hover */
+.form-wrapper::-webkit-scrollbar-thumb:hover {
+    width: 4px;
+    background: #052868;
+}

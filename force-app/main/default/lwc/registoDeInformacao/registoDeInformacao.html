@@ -1,0 +1,419 @@
+<!--
+  @description       :
+  @author            : Joâo Costa LOBA.cx
+  @group             :
+  @last modified on  : 10-20-2023
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
+<template>
+    <template if:false={resourcesLoaded}>
+        <lightning-spinner size="medium" variant="brand" alternative-text="Loading"></lightning-spinner>
+    </template>
+    <template if:true={resourcesLoaded}>
+        <div class="content slds-is-relative slds-grid">
+            <template if:true={isLoading}>
+                <lightning-spinner size="medium" variant="brand" alternative-text="Loading"></lightning-spinner>
+            </template>
+            <!-- Header start -->
+            <div
+                class="header slds-p-horizontal_large slds-grid slds-grid_vertical-align-center slds-grid_align-spread">
+                <div><img src={fernetoLogo} width="150"></div>
+                <div>we speak <strong>bakish</strong></div>
+            </div>
+            <!-- Header end -->
+
+            <!-- form wrapper start -->
+            <div class="form-wrapper slds-p-vertical_medium slds-p-vertical_medium slds-p-horizontal_large">
+                <template if:true={campaigns}>
+                    <div class="form-section campaign" onclick={toggleCampaignsSelect}>
+                        Campanha: <strong>{campaignName}</strong>
+                        <template if:true={showsCampaigns}>
+                            <div class="campaigns-list">
+                                <template for:each={campaigns} for:item="campaign">
+                                    <div class="slds-border_bottom slds-border_top slds-border_right slds-border_left"
+                                        key={campaign.Id} data-id={campaign.Id} data-name={campaign.Name}
+                                        onclick={selectCampaign}>
+                                        {campaign.Name}
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                </template>
+
+
+
+                <!-- PROCURAR/INSERIR NOME DA EMPRESA -->
+                <div class="form-section">
+                    <!-- <template if:false={showForm}>   // temporary!!! remove comments in and below this line when contacts are meant to be updated   -->
+                    <div class="form-section-header slds-grid slds-grid_vertical-align-center slds-grid_align-spread">
+                        <div class="form-section-header-label">
+                            Empresa
+                        </div>
+                        <!-- <div class="form-sectionheader-action">
+                                <lightning-button-icon variant="border" class="add" icon-name="utility:add"
+                                    alternative-text="Add" size="small" title="small size" onclick={openForm}>
+                                </lightning-button-icon>
+                            </div> -->
+                    </div>
+                    <!-- </template> -->
+
+                    <div class="form-section-body">
+                        <!-- <template if:false={showForm}> -->
+                        <lightning-input name="Empresa" label="Empresa" value={accountName} variant="label-hidden"
+                            onchange={handleAccountNameChange} disabled={disableAccountInput} type="search"
+                            autocomplete="off" placeholder="pesquisar empresa"></lightning-input>
+                        <template if:true={isSearching}>
+                            <div class="search-loader">
+                                <lightning-spinner size="small" variant="brand" alternative-text="Loading">
+                                </lightning-spinner>
+                            </div>
+                        </template>
+                        <template if:true={accounts}>
+                            <div class="list slds-border_bottom slds-border_right slds-border_left">
+                                <template for:each={accounts} for:item="account">
+                                    <div onclick={selectAccount} data-id={account.Id} data-name={account.Name}
+                                        key={account.Id} class="list-item slds-p-around_small">
+                                        <strong>Nome: </strong>{account.Name} | <strong>Nome Comercial:
+                                        </strong>{account.Commercial_Name__c} | <strong>NIF: </strong>{account.NIF__c}
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <!-- </template> -->
+                    </div>
+                </div>
+                <!-- END PROCURAR/INSERIR NOME DA EMPRESA -->
+
+
+
+                <!-- END Iterar accounts encontradas  -->
+
+                <!-- Iterar contactos da account -->
+                <template if:true={showContacts}>
+                    <div class="form-section">
+                        <div
+                            class="form-section-header slds-grid slds-grid_vertical-align-center slds-grid_align-spread">
+                            <div class="form-section-header-label">
+                                Contactos
+                            </div>
+                            <div class="form-sectionheader-action">
+                                <lightning-button-icon variant="border" class="add" icon-name="utility:add"
+                                    alternative-text="Add" size="small" title="small size" onclick={openForm}>
+                                </lightning-button-icon>
+                            </div>
+                        </div>
+                        <div class="form-section-body">
+                            <template if:true={contacts}>
+                                <div class="list slds-border_bottom slds-border_top slds-border_right slds-border_left">
+                                    <template for:each={contacts} for:item="contact">
+                                        <div onclick={selectContact} data-id={contact.Id} key={contact.Id}
+                                            class="list-item slds-p-around_small">
+                                            {contact.FirstName} {contact.LastName}
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template if:false={contacts}>
+                                <div class="no-results">Sem contactos relaccionados</div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+                <!-- END Iterar contactos da account -->
+
+
+
+                <template if:true={showForm}>
+                    <div class="form-section">
+                        <div
+                            class="form-section-header slds-grid slds-grid_vertical-align-center slds-grid_align-spread">
+                            <div class="form-section-header-label">
+                                Formulário
+                            </div>
+                            <div class="form-sectionheader-action"></div>
+                        </div>
+                        <div class="form-section-body">
+                            <!-- Dados da empresa -->
+                            <div class="form-body-section">
+                                <div class="form-body-section-label" style="font-family: 'Montserrat-Bold'">
+                                    Dados da empresa
+                                </div>
+                                <div
+                                    class="slds-grid slds-gutters slds-grid_vertical-align-center slds-grid_align-spread slds-wrap">
+                                    <div class="slds-col slds-size_12-of-12">
+                                        <div class="input-label">Nome da empresa</div>
+                                        <lightning-input variant="label-hidden" value={accountName}
+                                            onblur={updateVariable} data-variable="accountName"></lightning-input>
+                                    </div>
+
+                                </div>
+                                <div
+                                    class="slds-grid slds-gutters slds-grid_vertical-align-center slds-grid_align-spread slds-wrap">
+                                    <div class="slds-col slds-size_6-of-12">
+                                        <div class="input-label">Telefone</div>
+                                        <lightning-input type="phone" variant="label-hidden" value={phone}
+                                            onblur={updateVariable} data-variable="phone"></lightning-input>
+                                    </div>
+                                    <div class="slds-col slds-size_6-of-12">
+                                        <div class="input-label">NIF</div>
+                                        <lightning-input variant="label-hidden" value={nif} onblur={updateVariable}
+                                            data-variable="nif"></lightning-input>
+                                    </div>
+
+                                </div>
+                                <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread">
+                                    <div class="slds-col slds-size_12-of-12">
+                                        <div class="input-label">Morada</div>
+
+                                        <div
+                                            class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-wrap">
+                                            <div class="slds-col slds-size_12-of-12">
+                                                <template if:true={countryOptions}>
+                                                    <div class="slds-m-bottom_medium">
+                                                        <lightning-combobox name="country" label="País" value={country}
+                                                            placeholder="Seleccionar país" options={countryOptions}
+                                                            data-variable="country" onchange={updateAddress}>
+                                                        </lightning-combobox>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                            <div class="slds-col slds-size_12-of-12">
+                                                <template if:true={provinceOptions}>
+                                                    <div class="slds-m-bottom_medium">
+                                                        <lightning-combobox name="country"
+                                                            label="Estados / Com. Autonoma / Grande Région"
+                                                            value={province} placeholder="Seleccionar Estado"
+                                                            options={provinceOptions} data-variable="province"
+                                                            onchange={updateAddress}>
+                                                        </lightning-combobox>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                            <div class="slds-col slds-size_12-of-12">
+                                                <template if:true={districtOptions}>
+                                                    <div class="slds-m-bottom_medium">
+                                                        <lightning-combobox name="country" label="Distrito / Department"
+                                                            value={district} placeholder="Seleccionar distrito"
+                                                            options={districtOptions} data-variable="district"
+                                                            onchange={updateAddress}>
+                                                        </lightning-combobox>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                            <div class="slds-col slds-size_12-of-12 slds-m-bottom_medium">
+                                                <div class="input-label">Cidade</div>
+                                                <lightning-input variant="label-hidden" value={city}
+                                                    onblur={updateVariable} data-variable="city"></lightning-input>
+                                            </div>
+                                            <div class="slds-col slds-size_12-of-12 slds-m-bottom_medium">
+                                                <div class="input-label">Rua</div>
+                                                <lightning-textarea variant="label-hidden" value={street}
+                                                    onblur={updateVariable} data-variable="street"></lightning-textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="">
+                                            <template if:true={mostrarobservacoes}>
+                                                <lightning-button variant="brand" label={accountInfoLabel} title="" onclick={toggleAccountDescription} class=""></lightning-button>
+                                                <template if:true={toggleAccountInfo}>
+                                                    <div class="slds-m-top_medium">
+                                                        <p>Proprietário: <strong>{accountOwner}</strong> &nbsp; &nbsp; Id PHC: <strong>{idPhc}</strong></p>
+                                                    </div>
+                                                    <div class="slds-m-top_medium">
+                                                        <lightning-textarea disabled="false" variant="label-hidden"
+                                                            value={observacoesConta} onblur={updateVariable} data-variable="street">
+                                                        </lightning-textarea>
+                                                    </div>
+                                                </template>
+                                            </template>
+                                        </div>
+
+                                        <!-- <lightning-input-address
+                                            address-label="Morada"
+                                            street={street}
+                                            street-label="Rua"
+                                            city={city}
+                                            city-label="Cidade"
+                                            country={country}
+                                            country-label="País"
+                                            country-options={countryOptions}
+                                            province={province}
+                                            province-label="Localidade"
+                                            province-options={provinceOptions}
+                                            postal-code={postalCode}
+                                            postal-code-label="Código Postal"
+                                            variant="label-hidden"
+                                            onblur={updateAddress}>
+                                        </lightning-input-address> -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dados do contacto -->
+                            <div class="form-body-section">
+                                <div class="form-body-section-label" style="font-family: 'Montserrat-Bold'">
+                                    Dados do contactos
+                                </div>
+
+                                <!-- Search Contacts -->
+                                <div class="form-section-body">
+                                    <!-- <template if:false={showForm}> -->
+                                    <lightning-input name="Contacto" label="Contacto" value={contactName} variant="label-hidden"
+                                        onchange={handleContactNameChange} disabled={disableContactInput} type="search"
+                                        autocomplete="off" placeholder="pesquisar contacto"></lightning-input>
+                                    <template if:true={isSearchingContact}>
+                                        <div class="search-loader">
+                                            <lightning-spinner size="small" variant="brand" alternative-text="Loading">
+                                            </lightning-spinner>
+                                        </div>
+                                    </template>
+                                    <template if:true={accountContacts}>
+                                        <div class="list slds-border_bottom slds-border_right slds-border_left">
+                                            <template for:each={accountContacts} for:item="contact">
+                                                <div onclick={selectContact} data-id={contact.Id} data-name={contact.Name}
+                                                    key={contact.Id} class="list-item slds-p-around_small">
+                                                    <strong>Nome: </strong>{contact.FirstName} {contact.LastName} | <strong>Email: 
+                                                    </strong>{contact.Email} | <strong>Telemóvel: </strong>{contact.MobilePhone}
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
+                                    <!-- </template> -->
+                                </div>
+
+                                <div
+                                    class="slds-grid slds-gutters slds-grid_vertical-align-center slds-grid_align-spread" style="margin-top: 10px;">
+                                    <div class="slds-col slds-size_6-of-12">
+                                        <div class="input-label">Nome</div>
+                                        <lightning-input variant="label-hidden" value={name} onblur={updateVariable}
+                                            data-variable="name"></lightning-input>
+                                    </div>
+                                    <div class="slds-col slds-size_6-of-12">
+                                        <div class="input-label">Apelido</div>
+                                        <lightning-input variant="label-hidden" value={lastName} onblur={updateVariable}
+                                            data-variable="lastName"></lightning-input>
+                                    </div>
+                                </div>
+                                <div
+                                    class="slds-grid slds-gutters slds-grid_vertical-align-center slds-grid_align-spread">
+                                    <div class="slds-col slds-size_6-of-12">
+                                        <div class="input-label">Email</div>
+                                        <lightning-input type="email" variant="label-hidden" value={email}
+                                            onblur={updateVariable} data-variable="email"></lightning-input>
+                                    </div>
+                                    <div class="slds-col slds-size_6-of-12">
+                                        <div class="input-label">Telemóvel</div>
+                                        <lightning-input type="phone" variant="label-hidden" value={mobilePhone}
+                                            onblur={updateVariable} data-variable="mobilePhone"></lightning-input>
+                                    </div>
+                                </div>
+                                <div
+                                    class="slds-grid slds-gutters slds-grid_vertical-align-center slds-grid_align-spread">
+                                    <div class="slds-col slds-size_12-of-12">
+                                        <div class="input-label">Prioridade</div>
+                                        <lightning-combobox name="prioridade" label="Prioridade" variant="label-hidden"
+                                            value={priority} placeholder="Seleccionar prioridade"
+                                            options={priorityOptions} onchange={updateVariable}
+                                            data-variable="priority"></lightning-combobox>
+                                    </div>
+                                </div>
+                                <div
+                                    class="slds-grid slds-gutters slds-grid_vertical-align-center slds-grid_align-spread">
+                                    <div class="slds-col slds-size_12-of-12">
+                                        <div class="input-label">Objetivo da Visita</div>
+                                        <lightning-combobox name="prioridade" label="Prioridade" variant="label-hidden"
+                                            value={visitPurpose} placeholder="Seleccionar objectivo da visita"
+                                            options={visitPurposeOptions} onchange={updateVariable}
+                                            data-variable="visitPurpose"></lightning-combobox>
+                                    </div>
+                                </div>
+
+                                <template if:true={showProductsOfInterest}>
+                                    <div
+                                        class="slds-grid slds-gutters slds-grid_vertical-align-center slds-grid_align-spread">
+                                        <div class="slds-col slds-size_12-of-12">
+                                            <div class="input-label">Produtos de Interesse</div>
+                                            <lightning-textarea variant="label-hidden" value={productsOfInterest}
+                                                onblur={updateVariable} data-variable="productsOfInterest">
+                                            </lightning-textarea>
+                                        </div>
+                                    </div>
+                                </template>
+
+
+                                <div
+                                    class="slds-grid slds-gutters slds-grid_vertical-align-center slds-grid_align-spread">
+                                    <div class="slds-col slds-size_12-of-12">
+                                        <div class="input-label">Observações</div>
+                                        <lightning-textarea name="Observações" variant="label-hidden"
+                                            label="Observações" value={observations} onblur={updateVariable}
+                                            data-variable="observations">
+                                        </lightning-textarea>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="slds-grid slds-gutters slds-grid_vertical-align-center slds-grid_align-spread">
+                                    <!-- <div class="slds-col slds-size_12-of-12">
+                                        <div class="input-label">Famílias de equipamentos</div>
+                                        <template if:true={equipmentFamilyOptions}>
+                                            <div>
+                                                <div class="slds-grid slds-wrap slds-grid_align-spread equipment-families">
+                                                    <template for:each={equipmentFamilyOptions} for:item="equipmentFamily">
+                                                        <div onclick={toggleFamily} data-value={equipmentFamily.value} key={equipmentFamily.value}
+                                                            class="equipment-family slds-p-around_small slds-border_top slds-border_bottom slds-border_right slds-border_left slds-m-bottom_small">
+                                                            {equipmentFamily.label}
+                                                        </div>
+                                                    </template>
+                                                </div>
+
+                                            </div>
+                                        </template>
+                                    </div> -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+            <!-- form wrapper end -->
+
+            <!-- form-buttons start -->
+            <template if:true={enableButtons}>
+                <div
+                    class="form-buttons slds-p-horizontal_large slds-grid slds-grid_vertical-align-center slds-grid_align-spread">
+                    <lightning-button variant="neutral" label="Cancelar" onclick={clear}></lightning-button>
+                    <lightning-button variant="brand" label="Guardar" onclick={save}></lightning-button>
+                </div>
+            </template>
+            <!-- form-buttons end -->
+
+            <template if:true={showConfirmationModal}>
+                <div class="confirm-modal">
+                    <div class="confirm-modal_content slds-p-around_large">
+                        <div class="slds-text-heading_medium">
+                            Existem campos que são essenciais para recolher informação que não estão preenchidos:
+                        </div>
+
+                        <div class="slds-m-vertical_small">
+                            <template if:true={essencialFields}>
+                                <template for:each={essencialFields} for:item="essencialField">
+                                    <div key={essencialField}>- {essencialField}</div>
+                                </template>
+                            </template>
+                        </div>
+
+                        <div class="slds-m-top_medium slds-text-heading_small">Deseja guardar o registo na mesma?</div>
+                        <div class="slds-m-top_medium slds-text-align_right">
+                            <lightning-button variant="neutral" label="Voltar" onclick={back}
+                                class="slds-m-right_small"></lightning-button>
+                            <lightning-button variant="brand" label="Guardar" onclick={save}></lightning-button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </template>
+</template>
